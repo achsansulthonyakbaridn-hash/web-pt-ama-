@@ -146,7 +146,7 @@ const ROLE_CONFIG = {
 const STAFF_ACCOUNTS = [
   {
     id: 'usr-owner-01',
-    name: 'Budi Santoso',
+    name: 'Syaifullah',
     username: 'owner_ama',
     password: 'AMA@Owner2026',
     role: 'owner',
@@ -155,7 +155,7 @@ const STAFF_ACCOUNTS = [
   },
   {
     id: 'usr-admin-01',
-    name: 'Siti Rahmawati',
+    name: 'Meitha',
     username: 'admin_ama',
     password: 'AMA@Admin2026',
     role: 'admin',
@@ -190,6 +190,20 @@ const CHART_COLORS = ['#1E3A5F', '#059669', '#0284C7', '#D97706', '#64748B', '#0
 // Helper path Firestore standar sandbox
 const getColRef = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
 const getDocRef = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
+
+// Katalog produk resmi dari website ptarmildamuliaabadi.netlify.app (bagian Produk)
+const CATALOG_CATEGORIES = ['Label Roll & Stiker', 'Label Industri & Barcode', 'Label QC & Safety', 'Label Custom'];
+
+const CATALOG_PRODUCTS = [
+  { id: 'PRD-AMA-01', sku: 'LBL-ROLL-STK', name: 'Sticker & Roll Label', category: CATALOG_CATEGORIES[0], itemType: 'barang_jadi', unit: 'roll', specs: 'Label stiker gulungan berbagai ukuran untuk kemasan, barcode, dan branding. Daya rekat tinggi, cocok untuk produksi massal.' },
+  { id: 'PRD-AMA-02', sku: 'LBL-BARCODE', name: 'Barcode Label', category: CATALOG_CATEGORIES[1], itemType: 'barang_jadi', unit: 'roll', specs: 'Label barcode & serial number berkualitas tinggi untuk inventori, logistik, dan kontrol produk manufaktur.' },
+  { id: 'PRD-AMA-03', sku: 'LBL-QC-INSP', name: 'Inspection & QC Label', category: CATALOG_CATEGORIES[2], itemType: 'barang_jadi', unit: 'roll', specs: 'Label kontrol kualitas (QC Passed, Inspection) untuk proses quality control di pabrik dan gudang.' },
+  { id: 'PRD-AMA-04', sku: 'LBL-CAUTION', name: 'Caution & Warning Label', category: CATALOG_CATEGORIES[2], itemType: 'barang_jadi', unit: 'roll', specs: 'Label peringatan dan safety dalam berbagai warna (kuning, merah) untuk keamanan produk dan peralatan.' },
+  { id: 'PRD-AMA-05', sku: 'LBL-ROUND-LOGO', name: 'Round & Logo Sticker', category: CATALOG_CATEGORIES[0], itemType: 'barang_jadi', unit: 'roll', specs: 'Stiker bulat dan logo brand dengan finishing premium. Cocok untuk seal, product marking, dan identitas.' },
+  { id: 'PRD-AMA-06', sku: 'LBL-BRAND', name: 'Brand & Product Label', category: CATALOG_CATEGORIES[1], itemType: 'barang_jadi', unit: 'roll', specs: 'Label identitas brand dan spesifikasi produk (seperti label komponen otomotif) yang tahan lama dan profesional.' },
+  { id: 'PRD-AMA-07', sku: 'LBL-COLOR', name: 'Color Coded Label', category: CATALOG_CATEGORIES[0], itemType: 'barang_jadi', unit: 'roll', specs: 'Label gulungan berwarna (biru, hijau, kuning, ungu, dll) untuk sistem coding, inventory, dan visual management.' },
+  { id: 'PRD-AMA-08', sku: 'LBL-CUSTOM', name: 'Custom Label', category: CATALOG_CATEGORIES[3], itemType: 'barang_jadi', unit: 'pcs', specs: 'Custom bentuk, ukuran, warna, bahan, dan desain khusus sesuai kebutuhan brand.' }
+];
 
 // ============================================================================
 // 2. UTILITAS FORMATTER INDONESIA (IDR, TANGGAL ASIA/JAKARTA, CSV)
@@ -3981,39 +3995,28 @@ const SettingsPage = ({ companyProfile, companyId, currentUser, addToast }) => {
       const now = Date.now();
       const dayMs = 86400000;
 
-      const demoCats = ['Label Barcode & Thermal', 'Label Stiker Kemasan', 'Label Garment & Hangtag', 'Ribbon & Aksesoris Cetak', 'Bahan Baku Produksi'];
+      const demoCats = CATALOG_CATEGORIES;
       demoCats.forEach((name, i) => batch.set(getDocRef('categories', `DEMO-CAT-${i + 1}`), { companyId, name, isDemo: true, createdAt: serverTimestamp() }));
 
       const demoSuppliers = [
         { id: 'DEMO-SUP-1', name: 'PT Kertas Label Nusantara', pic: 'Hendra Wijaya', phone: '021-88901122', address: 'Cikarang Barat, Bekasi' },
         { id: 'DEMO-SUP-2', name: 'CV Tinta & Ribbon Sejahtera', pic: 'Siti Rahma', phone: '021-55412290', address: 'Tangerang, Banten' },
-        { id: 'DEMO-SUP-3', name: 'PT Bahan Stiker Indonesia', pic: 'Agus Setiawan', phone: '021-89104433', address: 'Karawang Timur, Jawa Barat' },
-        { id: 'DEMO-SUP-4', name: 'CV Kemasan & Kardus Jaya', pic: 'Bambang H.', phone: '021-46091188', address: 'Pulogadung, Jakarta Timur' }
+        { id: 'DEMO-SUP-3', name: 'PT Bahan Stiker Indonesia', pic: 'Agus Setiawan', phone: '021-89104433', address: 'Karawang Timur, Jawa Barat' }
       ];
-      demoSuppliers.forEach((s) => batch.set(getDocRef('suppliers', s.id), { ...s, companyId, isDemo: true, createdAt: serverTimestamp() }));
+      demoSuppliers.forEach((sp) => batch.set(getDocRef('suppliers', sp.id), { ...sp, companyId, isDemo: true, createdAt: serverTimestamp() }));
 
-      const demoProducts = [
-        { id: 'DEMO-PRD-01', sku: 'LBL-THM-100150', name: 'Label Barcode Thermal 100x150mm', category: demoCats[0], itemType: 'barang_jadi', specs: '500 pcs/roll, Core 1 Inch', unit: 'roll', costPrice: 28000, sellPrice: 42000, stock: 120, minStock: 25 },
-        { id: 'DEMO-PRD-02', sku: 'LBL-SMC-3315', name: 'Label Stiker Semicoated 33x15mm', category: demoCats[0], itemType: 'barang_jadi', specs: '3 line, 10.000 pcs/roll', unit: 'roll', costPrice: 38000, sellPrice: 55000, stock: 85, minStock: 20 },
-        { id: 'DEMO-PRD-03', sku: 'LBL-CHR-A3', name: 'Label Stiker Chromo A3+ Kiss Cut', category: demoCats[1], itemType: 'barang_jadi', specs: 'Glossy 135gsm, A3+', unit: 'lembar', costPrice: 3500, sellPrice: 6500, stock: 450, minStock: 100 },
-        { id: 'DEMO-PRD-04', sku: 'LBL-VNL-WP', name: 'Label Vinyl Tahan Air Matte', category: demoCats[1], itemType: 'barang_jadi', specs: 'Waterproof, Anti Sobek', unit: 'pack', costPrice: 45000, sellPrice: 72000, stock: 14, minStock: 20 },
-        { id: 'DEMO-PRD-05', sku: 'LBL-HLG-SGL', name: 'Label Hologram Segel Garansi 20x10mm', category: demoCats[1], itemType: 'barang_jadi', specs: 'Void Security, 1000 pcs/roll', unit: 'roll', costPrice: 65000, sellPrice: 105000, stock: 40, minStock: 10 },
-        { id: 'DEMO-PRD-06', sku: 'LBL-FOD-RND50', name: 'Label Kemasan Makanan Bulat 50mm', category: demoCats[1], itemType: 'barang_jadi', specs: 'Chromo Glossy, 500 pcs/roll', unit: 'roll', costPrice: 22000, sellPrice: 36000, stock: 95, minStock: 20 },
-        { id: 'DEMO-PRD-07', sku: 'LBL-WVN-DMK', name: 'Woven Label Damask Garment', category: demoCats[2], itemType: 'barang_jadi', specs: 'High Density, 1200 pcs/pack', unit: 'pack', costPrice: 180000, sellPrice: 275000, stock: 28, minStock: 10 },
-        { id: 'DEMO-PRD-08', sku: 'LBL-STN-CW', name: 'Satin Label Care Wash 30mm', category: demoCats[2], itemType: 'barang_jadi', specs: '200 meter/roll, Putih', unit: 'roll', costPrice: 52000, sellPrice: 82000, stock: 8, minStock: 15 },
-        { id: 'DEMO-PRD-09', sku: 'HTG-AC-310', name: 'Hangtag Art Carton 310gsm Laminasi', category: demoCats[2], itemType: 'barang_jadi', specs: '5x9cm, 1000 pcs/box', unit: 'box', costPrice: 125000, sellPrice: 195000, stock: 34, minStock: 10 },
-        { id: 'DEMO-PRD-10', sku: 'RBN-WAX-110300', name: 'Ribbon Wax 110mm x 300m', category: demoCats[3], itemType: 'barang_jadi', specs: 'Face Out, Core 1 Inch', unit: 'roll', costPrice: 48000, sellPrice: 75000, stock: 65, minStock: 15 },
-        { id: 'DEMO-PRD-11', sku: 'RBN-WXR-110300', name: 'Ribbon Wax Resin 110mm x 300m', category: demoCats[3], itemType: 'barang_jadi', specs: 'Tahan Gores, Core 1 Inch', unit: 'roll', costPrice: 78000, sellPrice: 118000, stock: 42, minStock: 12 },
-        { id: 'DEMO-PRD-12', sku: 'LBL-BOPP-TRN', name: 'Stiker Transparan BOPP 60x40mm', category: demoCats[1], itemType: 'barang_jadi', specs: 'Clear Gloss, 1000 pcs/roll', unit: 'roll', costPrice: 44000, sellPrice: 68000, stock: 55, minStock: 15 },
-        { id: 'DEMO-PRD-13', sku: 'LBL-THM-5030', name: 'Label Thermal 50x30mm', category: demoCats[0], itemType: 'barang_jadi', specs: '1000 pcs/roll, Top Coated', unit: 'roll', costPrice: 16000, sellPrice: 26000, stock: 160, minStock: 30 },
-        { id: 'DEMO-PRD-14', sku: 'LBL-SHP-100100', name: 'Label Pengiriman Resi 100x100mm', category: demoCats[0], itemType: 'barang_jadi', specs: '500 pcs/roll, Perforasi', unit: 'roll', costPrice: 21000, sellPrice: 33000, stock: 110, minStock: 25 },
-        { id: 'DEMO-PRD-15', sku: 'LBL-YUP-8050', name: 'Label Barcode Yupo 80x50mm', category: demoCats[0], itemType: 'barang_jadi', specs: 'Synthetic Waterproof, 1000 pcs', unit: 'roll', costPrice: 68000, sellPrice: 102000, stock: 6, minStock: 12 },
-        { id: 'DEMO-PRD-16', sku: 'BB-THM-JMB', name: 'Bahan Roll Thermal Jumbo 1000m', category: demoCats[4], itemType: 'bahan_baku', specs: 'Lebar 530mm, Top Coated', unit: 'roll', costPrice: 1450000, sellPrice: 1750000, stock: 12, minStock: 4 },
-        { id: 'DEMO-PRD-17', sku: 'BB-CHR-JMB', name: 'Bahan Roll Chromo Jumbo 1000m', category: demoCats[4], itemType: 'bahan_baku', specs: 'Lebar 530mm, Lem Permanent', unit: 'roll', costPrice: 1200000, sellPrice: 1450000, stock: 9, minStock: 4 },
-        { id: 'DEMO-PRD-18', sku: 'BB-INK-UV1L', name: 'Tinta Cetak Label UV Flexo 1L', category: demoCats[4], itemType: 'bahan_baku', specs: 'CMYK Industrial Grade', unit: 'pcs', costPrice: 320000, sellPrice: 400000, stock: 18, minStock: 6 },
-        { id: 'DEMO-PRD-19', sku: 'BB-COR-1IN', name: 'Core Kardus Label 1 Inch', category: demoCats[4], itemType: 'bahan_baku', specs: 'Tebal 3mm, 100 pcs/carton', unit: 'carton', costPrice: 85000, sellPrice: 110000, stock: 25, minStock: 8 },
-        { id: 'DEMO-PRD-20', sku: 'BB-KRT-PCK', name: 'Karton Packing Pengiriman AMA', category: demoCats[4], itemType: 'bahan_baku', specs: 'Double Wall 40x30x30cm', unit: 'pack', costPrice: 115000, sellPrice: 145000, stock: 30, minStock: 10 }
+      // Produk demo = katalog website, dengan harga & stok CONTOH (bukan harga resmi)
+      const demoSample = [
+        { costPrice: 30000, sellPrice: 48000, stock: 120, minStock: 25 },
+        { costPrice: 36000, sellPrice: 55000, stock: 85, minStock: 20 },
+        { costPrice: 28000, sellPrice: 45000, stock: 14, minStock: 20 },
+        { costPrice: 32000, sellPrice: 50000, stock: 60, minStock: 15 },
+        { costPrice: 24000, sellPrice: 40000, stock: 95, minStock: 20 },
+        { costPrice: 40000, sellPrice: 65000, stock: 8, minStock: 15 },
+        { costPrice: 26000, sellPrice: 42000, stock: 70, minStock: 15 },
+        { costPrice: 50000, sellPrice: 80000, stock: 40, minStock: 10 }
       ];
+      const demoProducts = CATALOG_PRODUCTS.map((p, i) => ({ ...p, ...demoSample[i], id: `DEMO-PRD-${String(i + 1).padStart(2, '0')}` }));
       demoProducts.forEach((p) => batch.set(getDocRef('products', p.id), { ...p, companyId, status: 'active', isDemo: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
 
       const demoCash = [
@@ -4026,11 +4029,17 @@ const SettingsPage = ({ companyProfile, companyId, currentUser, addToast }) => {
       ];
       demoCash.forEach((c) => batch.set(getDocRef('cashTransactions', c.id), { ...c, companyId, isDemo: true, createdBy: currentUser.id, createdByName: currentUser.name, createdAt: serverTimestamp() }));
 
+      const mkItem = (idx, qty) => { const p = demoProducts[idx]; return { productId: p.id, sku: p.sku, productName: p.name, unit: p.unit, qty, costPrice: p.costPrice, subtotal: p.costPrice * qty }; };
       const demoPurchases = [
-        { id: 'DEMO-GRN-01', grnNumber: 'GRN-AMA-20261208-1001', date: new Date(now - 11 * dayMs).toISOString(), sourceType: 'purchase', supplierId: 'DEMO-SUP-1', supplierName: 'PT Kertas Label Nusantara', totalAmount: 8700000, paidAmount: 8700000, remainingDebt: 0, paymentStatus: 'paid', account: 'bank', items: [{ productId: 'DEMO-PRD-16', sku: 'BB-THM-JMB', productName: 'Bahan Roll Thermal Jumbo 1000m', unit: 'roll', qty: 6, costPrice: 1450000, subtotal: 8700000 }] },
-        { id: 'DEMO-GRN-02', grnNumber: 'GRN-AMA-20261212-1002', date: new Date(now - 7 * dayMs).toISOString(), sourceType: 'purchase', supplierId: 'DEMO-SUP-2', supplierName: 'CV Tinta & Ribbon Sejahtera', totalAmount: 4800000, paidAmount: 2000000, remainingDebt: 2800000, paymentStatus: 'partial', account: 'bank', items: [{ productId: 'DEMO-PRD-10', sku: 'RBN-WAX-110300', productName: 'Ribbon Wax 110mm x 300m', unit: 'roll', qty: 100, costPrice: 48000, subtotal: 4800000 }] },
-        { id: 'DEMO-GRN-03', grnNumber: 'GRN-AMA-20261216-1003', date: new Date(now - 3 * dayMs).toISOString(), sourceType: 'purchase', supplierId: 'DEMO-SUP-3', supplierName: 'PT Bahan Stiker Indonesia', totalAmount: 6000000, paidAmount: 0, remainingDebt: 6000000, paymentStatus: 'unpaid', account: 'bank', items: [{ productId: 'DEMO-PRD-17', sku: 'BB-CHR-JMB', productName: 'Bahan Roll Chromo Jumbo 1000m', unit: 'roll', qty: 5, costPrice: 1200000, subtotal: 6000000 }] }
-      ];
+        { id: 'DEMO-GRN-01', grnNumber: 'GRN-AMA-20261208-1001', date: new Date(now - 11 * dayMs).toISOString(), sourceType: 'purchase', supplierId: 'DEMO-SUP-1', supplierName: 'PT Kertas Label Nusantara', items: [mkItem(0, 100)], account: 'bank', paidFraction: 1 },
+        { id: 'DEMO-GRN-02', grnNumber: 'GRN-AMA-20261212-1002', date: new Date(now - 7 * dayMs).toISOString(), sourceType: 'purchase', supplierId: 'DEMO-SUP-2', supplierName: 'CV Tinta & Ribbon Sejahtera', items: [mkItem(1, 60)], account: 'bank', paidFraction: 0.5 },
+        { id: 'DEMO-GRN-03', grnNumber: 'GRN-AMA-20261216-1003', date: new Date(now - 3 * dayMs).toISOString(), sourceType: 'purchase', supplierId: 'DEMO-SUP-3', supplierName: 'PT Bahan Stiker Indonesia', items: [mkItem(6, 80)], account: 'bank', paidFraction: 0 }
+      ].map((p) => {
+        const totalAmount = p.items.reduce((a, b) => a + b.subtotal, 0);
+        const paidAmount = Math.round(totalAmount * p.paidFraction);
+        const { paidFraction, ...rest } = p;
+        return { ...rest, totalAmount, paidAmount, remainingDebt: totalAmount - paidAmount, paymentStatus: paidAmount === 0 ? 'unpaid' : paidAmount >= totalAmount ? 'paid' : 'partial' };
+      });
       demoPurchases.forEach((p) => {
         batch.set(getDocRef('purchases', p.id), { ...p, companyId, isDemo: true, createdBy: currentUser.id, createdByName: currentUser.name, createdAt: serverTimestamp() });
         if (p.paidAmount > 0) {
@@ -4042,12 +4051,12 @@ const SettingsPage = ({ companyProfile, companyId, currentUser, addToast }) => {
       });
 
       const demoSalesDef = [
-        { inv: 'INV-AMA-20261209-2001', daysAgo: 10, cust: 'PT Logistik Cepat Nusantara', method: 'Transfer Bank', acc: 'bank', lines: [[0, 20], [12, 15]] },
-        { inv: 'INV-AMA-20261211-2002', daysAgo: 8, cust: 'Toko Berkah Jaya', method: 'Tunai', acc: 'kas', lines: [[2, 50], [5, 10]] },
-        { inv: 'INV-AMA-20261213-2003', daysAgo: 6, cust: 'CV Garmen Sentosa', method: 'Transfer Bank', acc: 'bank', lines: [[6, 4], [7, 3], [8, 5]] },
-        { inv: 'INV-AMA-20261215-2004', daysAgo: 4, cust: 'UD Maju Pack', method: 'QRIS', acc: 'bank', lines: [[9, 10], [10, 6]] },
-        { inv: 'INV-AMA-20261217-2005', daysAgo: 2, cust: 'Pelanggan Umum', method: 'Tunai', acc: 'kas', lines: [[13, 12], [11, 8]] },
-        { inv: 'INV-AMA-20261218-2006', daysAgo: 1, cust: 'PT Ekspedisi Kilat', method: 'Transfer Bank', acc: 'bank', lines: [[1, 10], [13, 20]] }
+        { inv: 'INV-AMA-20261209-2001', daysAgo: 10, cust: 'PT Logistik Cepat Nusantara', method: 'Transfer Bank', acc: 'bank', lines: [[0, 20], [1, 15]] },
+        { inv: 'INV-AMA-20261211-2002', daysAgo: 8, cust: 'Toko Berkah Jaya', method: 'Tunai', acc: 'kas', lines: [[4, 30], [6, 10]] },
+        { inv: 'INV-AMA-20261213-2003', daysAgo: 6, cust: 'CV Komponen Sentosa', method: 'Transfer Bank', acc: 'bank', lines: [[5, 4], [2, 3], [3, 5]] },
+        { inv: 'INV-AMA-20261215-2004', daysAgo: 4, cust: 'UD Maju Pack', method: 'QRIS', acc: 'bank', lines: [[0, 10], [7, 6]] },
+        { inv: 'INV-AMA-20261217-2005', daysAgo: 2, cust: 'Pelanggan Umum', method: 'Tunai', acc: 'kas', lines: [[6, 12], [4, 8]] },
+        { inv: 'INV-AMA-20261218-2006', daysAgo: 1, cust: 'PT Ekspedisi Kilat', method: 'Transfer Bank', acc: 'bank', lines: [[1, 10], [3, 20]] }
       ];
 
       demoSalesDef.forEach((s) => {
@@ -4080,6 +4089,26 @@ const SettingsPage = ({ companyProfile, companyId, currentUser, addToast }) => {
     } catch (err) {
       console.error(err);
       addToast('Gagal memuat data demo.', 'error');
+    } finally {
+      setDemoLoading(false);
+    }
+  };
+
+  const handleSeedCatalog = async () => {
+    if (demoLoading || currentUser.role !== 'owner' || !db) return;
+    setDemoLoading(true);
+    try {
+      const batch = writeBatch(db);
+      CATALOG_CATEGORIES.forEach((name, i) => batch.set(getDocRef('categories', `CAT-AMA-${i + 1}`), { companyId, name, createdAt: serverTimestamp() }, { merge: true }));
+      CATALOG_PRODUCTS.forEach((p) => batch.set(getDocRef('products', p.id), {
+        ...p, companyId, status: 'active', costPrice: 0, sellPrice: 0, stock: 0, minStock: 10,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      }, { merge: true }));
+      await batch.commit();
+      addToast('8 produk katalog website dimuat. Isi harga & stok di menu Data Produk Label.', 'success');
+    } catch (err) {
+      console.error(err);
+      addToast('Gagal memuat katalog produk.', 'error');
     } finally {
       setDemoLoading(false);
     }
@@ -4169,8 +4198,11 @@ const SettingsPage = ({ companyProfile, companyId, currentUser, addToast }) => {
 
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-3">
         <div className="flex items-center gap-2 font-bold text-sm text-slate-900"><Database className="w-4 h-4 text-[#1E3A5F]" /> Mode Demo</div>
-        <p className="text-xs text-slate-500">Muat contoh produk, supplier, pembelian, penjualan, dan kas untuk uji coba. Hanya untuk Owner.</p>
+        <p className="text-xs text-slate-500">Katalog Produk Website memuat 8 produk asli dari website PT AMA (harga dan stok diisi sendiri di Data Produk Label). Data Demo memuat contoh transaksi dengan harga dan stok contoh untuk uji coba. Hanya untuk Owner.</p>
         <div className="flex flex-wrap gap-2">
+          <button onClick={handleSeedCatalog} disabled={!isOwner || demoLoading || !db} className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl disabled:opacity-50">
+            Muat Katalog Produk Website
+          </button>
           <button onClick={handleSeedDemo} disabled={!isOwner || demoLoading || !db} className="px-4 py-2 bg-[#1E3A5F] text-white text-xs font-bold rounded-xl disabled:opacity-50">
             {demoLoading ? 'Memproses...' : 'Muat Data Demo'}
           </button>
