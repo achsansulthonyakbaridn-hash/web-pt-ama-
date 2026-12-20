@@ -798,6 +798,7 @@ const CustomerPortal = ({ products, categories, customerOrders, companyId, compa
   }, [products, categories]);
 
   const addToCart = (prod) => {
+    if (Number(prod.sellPrice) <= 0) return addToast(`Harga ${prod.name} belum tersedia. Silakan hubungi kami.`, 'info');
     if (Number(prod.stock) <= 0) return addToast(`Maaf, stok ${prod.name} sedang habis.`, 'error');
     setCart((prev) => {
       const idx = prev.findIndex((i) => i.productId === prod.id);
@@ -992,6 +993,7 @@ const CustomerPortal = ({ products, categories, customerOrders, companyId, compa
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                   {catalogProducts.map((p) => {
                     const isOut = Number(p.stock) <= 0;
+                    const noPrice = Number(p.sellPrice) <= 0;
                     const isLow = Number(p.stock) > 0 && Number(p.stock) <= Number(p.minStock);
                     return (
                       <div key={p.id} className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between hover:border-emerald-400/70 transition-all">
@@ -1010,12 +1012,18 @@ const CustomerPortal = ({ products, categories, customerOrders, companyId, compa
 
                         <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 tabular-nums">
                           <div>
-                            <div className="text-sm font-extrabold text-[#1E3A5F]">{formatIDR(p.sellPrice)}</div>
-                            <div className="text-[11px] text-slate-400">per {p.unit}</div>
+                            {noPrice ? (
+                              <div className="text-xs font-bold text-slate-500">Hubungi kami untuk harga</div>
+                            ) : (
+                              <>
+                                <div className="text-sm font-extrabold text-[#1E3A5F]">{formatIDR(p.sellPrice)}</div>
+                                <div className="text-[11px] text-slate-400">per {p.unit}</div>
+                              </>
+                            )}
                           </div>
                           <button
                             type="button"
-                            disabled={isOut}
+                            disabled={isOut || noPrice}
                             onClick={() => addToCart(p)}
                             className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl disabled:opacity-40 flex items-center gap-1"
                           >
@@ -1403,8 +1411,9 @@ function AmaWebInner() {
         <LoginScreen
           fbReady={!!fbUser || !db}
           onLoginSuccess={(u) => {
-            setCurrentUser(u);
-            try { sessionStorage.setItem('ama_web_session', JSON.stringify(u)); } catch { /* ignore */ }
+            const { password: _pw, ...safeUser } = u;
+            setCurrentUser(safeUser);
+            try { sessionStorage.setItem('ama_web_session', JSON.stringify(safeUser)); } catch { /* ignore */ }
             addToast(`Selamat datang di AMA Web, ${u.name} (${ROLE_CONFIG[u.role]?.label})`, 'success');
           }}
           onEnterCustomerPortal={() => setCustomerMode(true)}
@@ -2310,6 +2319,7 @@ const POSPage = ({ products, companyId, currentUser, addToast, setPrintSale }) =
   }, [products, search]);
 
   const addToCart = (prod) => {
+    if (Number(prod.sellPrice) <= 0) return addToast(`Harga jual ${prod.name} belum diisi. Isi dulu di menu Data Produk Label.`, 'error');
     if (Number(prod.stock) <= 0) return addToast(`Stok ${prod.name} habis.`, 'error');
     setCart((prev) => {
       const idx = prev.findIndex((i) => i.productId === prod.id);
@@ -3969,6 +3979,7 @@ const ReportsPage = ({ products, sales, purchases, movements, cashTx, addToast }
 // ============================================================================
 const SettingsPage = ({ companyProfile, companyId, currentUser, addToast }) => {
   const [profile, setProfile] = useState(companyProfile);
+  useEffect(() => { setProfile(companyProfile); }, [companyProfile]);
   const [savingProfile, setSavingProfile] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
   const [confirmClearDemo, setConfirmClearDemo] = useState(false);
