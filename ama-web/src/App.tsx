@@ -263,9 +263,13 @@ const getJakartaDateStr = (val = new Date()) => {
 };
 
 const generateDocNumber = (prefix) => {
-  const datePart = getJakartaDateStr(new Date()).replace(/-/g, '');
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `${prefix}-AMA-${datePart}-${rand}`;
+  const now = new Date();
+  const datePart = getJakartaDateStr(now).replace(/-/g, '');
+  const timePart = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Jakarta'
+  }).format(now).replace(/:/g, '');
+  const rand = Math.floor(10 + Math.random() * 90);
+  return `${prefix}-AMA-${datePart}-${timePart}${rand}`;
 };
 
 const getInitials = (name = '') =>
@@ -2208,6 +2212,7 @@ const CustomerOrdersPage = ({ customerOrders, products, companyId, currentUser, 
                     const liveProd = products.find((p) => p.id === it.productId);
                     const liveStock = liveProd ? Number(liveProd.stock) : 0;
                     const enough = liveStock >= Number(it.qty);
+                    const priceChanged = !!liveProd && Number(liveProd.sellPrice) !== Number(it.sellPrice);
                     return (
                       <div key={idx} className="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -2216,6 +2221,11 @@ const CustomerOrdersPage = ({ customerOrders, products, companyId, currentUser, 
                           {ord.status !== 'completed' && ord.status !== 'cancelled' && (
                             <span className={`ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded ${enough ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                               Stok Gudang: {liveStock}
+                            </span>
+                          )}
+                          {ord.status !== 'completed' && ord.status !== 'cancelled' && priceChanged && (
+                            <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                              Harga pesanan berbeda dari harga sekarang ({formatIDR(liveProd.sellPrice)})
                             </span>
                           )}
                         </div>
@@ -2713,9 +2723,13 @@ const ProductsPage = ({ products, categories, suppliers, companyId, addToast }) 
       if (lines.length < 2) return addToast('File CSV kosong atau tidak valid.', 'error');
       const batch = writeBatch(db);
       let count = 0;
+      let skipped = 0;
+      const knownSkus = new Set(products.map((p) => String(p.sku || '').toUpperCase()));
       for (let i = 1; i < lines.length; i++) {
         const cols = lines[i].split(',').map((c) => c.replace(/^"|"$/g, '').trim());
         if (!cols[0] || !cols[1]) continue;
+        if (knownSkus.has(cols[0].toUpperCase())) { skipped++; continue; }
+        knownSkus.add(cols[0].toUpperCase());
         const id = `PRD-CSV-${Date.now()}-${i}`;
         batch.set(getDocRef('products', id), {
           companyId, sku: cols[0].toUpperCase(), name: cols[1], category: cols[2] || 'Label Barcode & Thermal',
@@ -2726,7 +2740,7 @@ const ProductsPage = ({ products, categories, suppliers, companyId, addToast }) 
         count++;
       }
       if (count > 0) await batch.commit();
-      addToast(`${count} produk berhasil diimpor dari CSV.`, 'success');
+      addToast(`${count} produk diimpor dari CSV${skipped > 0 ? `, ${skipped} dilewati karena SKU sudah ada` : ''}.`, skipped > 0 && count === 0 ? 'error' : 'success');
     } catch {
       addToast('Gagal mengimpor CSV.', 'error');
     } finally {
